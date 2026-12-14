@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coin Scanner">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Meme Coin Investigator</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#141f31;--line:#26364e;--muted:#9aabc2;--text:#eef4ff;--accent:#69a7ff;--green:#36c98f;--red:#ff707d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:760px;margin:auto}.top{padding:22px 4px 12px}h1{font-size:25px;margin:0 0 7px}.sub{color:var(--muted);font-size:14px;line-height:1.45}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 8px}input,button{width:100%;font:inherit;border-radius:12px;padding:14px;border:1px solid var(--line)}input{background:#0b1525;color:var(--text);margin-bottom:10px}button{background:var(--accent);color:#071426;font-weight:750;border:0}button:disabled{opacity:.55}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:9px}
+.status{white-space:pre-wrap;font-size:13px;color:var(--muted);margin-top:10px;min-height:20px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:#0c1728;border:1px solid var(--line);padding:12px;border-radius:12px;min-width:0}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:17px;margin-top:5px;overflow-wrap:anywhere}.section{font-weight:750;margin-bottom:10px}.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.row:last-child{border:0}.row span:first-child{color:var(--muted)}a{color:#8dbbff;overflow-wrap:anywhere}.warn{color:#ffd27a}.good{color:var(--green)}.bad{color:var(--red)}details summary{font-weight:700;cursor:pointer;padding:4px 0}details p,li{color:#c3d0e2;font-size:14px;line-height:1.5}.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.check input{width:19px;margin:2px 0 0;flex:none}.footer{color:var(--muted);font-size:12px;line-height:1.5;padding:10px 3px}
+</style>
+</head>
+<body><main>
+<header class="top"><h1>🕵️ Meme Coin Investigator</h1><div class="sub">Solana token research • mobile-first scanner • no wallet connection or trading</div></header>
+<section class="card">
+<label for="mint">Solana token mint address</label>
+<input id="mint" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste token contract / mint address">
+<button id="scan" type="button">Scan token</button>
+<div id="status" class="status" role="status" aria-live="polite">Paste a mint address to begin. The scan button runs on this page; if a data provider blocks the request, the error will be shown here.</div>
+<div class="hint">This scanner retrieves public market data from DexScreener and basic token-account data from Solana RPC. Results are screening clues, not proof a token is safe.</div>
+</section>
+<section id="results" hidden>
+<div class="card"><div class="section">Market snapshot</div><div class="grid" id="metrics"></div></div>
+<div class="card"><div class="section">Largest token accounts (top 20)</div><div id="holders"></div><div class="hint">RPC returns largest token accounts, not a complete wallet-holder census. Several accounts may belong to one owner, pools, burn addresses, or program vaults.</div></div>
+<div class="card"><div class="section">Mint authorities</div><div id="authority"></div></div>
+<div class="card"><div class="section">Research checklist</div>
+<div class="check"><input type="checkbox"><span>Confirm the mint address matches the project I intended to inspect.</span></div>
+<div class="check"><input type="checkbox"><span>Check liquidity depth and whether liquidity can be removed.</span></div>
+<div class="check"><input type="checkbox"><span>Inspect top holders and identify pools, vaults, burn accounts, and related wallets.</span></div>
+<div class="check"><input type="checkbox"><span>Check developer/early-wallet activity and whether wallets appear coordinated.</span></div>
+<div class="check"><input type="checkbox"><span>Review buys versus sells, volume quality, and whether activity is organic.</span></div>
+<div class="check"><input type="checkbox"><span>Check token authorities, freeze controls, and independent risk reports.</span></div>
+<div class="check"><input type="checkbox"><span>Decide in advance where the trade thesis is invalidated; never risk money based only on a score.</span></div>
+</div>
+<div class="card"><div class="section">Open independent research tools</div><div id="links"></div></div>
+</section>
+<section class="card">
+<details><summary>How to interpret the scan</summary>
+<p><b>Liquidity:</b> how much value is available in the listed pool(s). Low liquidity can make exits costly or impossible at the displayed price.</p>
+<p><b>Market cap / FDV:</b> estimates based on market price and supply. Different sites may calculate circulating supply differently.</p>
+<p><b>Largest token accounts:</b> these are token accounts, not necessarily unique people or wallets. Do not treat this list as a definitive holder distribution.</p>
+<p><b>Mint authority:</b> an enabled mint authority may be able to create more tokens. A disabled authority is not a guarantee against other risks.</p>
+<p><b>Freeze authority:</b> an enabled freeze authority may freeze token accounts for that token.</p>
+<p><b>Limitations:</b> this version does not prove wallet ownership, detect mixers with certainty, or automatically cluster related wallets. Always cross-check with independent explorers and risk tools.</p>
+</details>
+</section>
+<div class="footer">Educational research tool only. No financial advice, wallet connection, private-key handling, or transaction signing. Network access is required for live scans. Data-provider availability and browser restrictions may affect results.</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (v, digits=2) => v == null || !Number.isFinite(Number(v)) ? "—" : Number(v).toLocaleString(undefined,{maximumFractionDigits:digits});
+const money = v => v == null || !Number.isFinite(Number(v)) ? "—" : "$"+Number(v).toLocaleString(undefined,{maximumFractionDigits:2});
+const short = s => s ? s.slice(0,5)+"…"+s.slice(-5) : "—";
+function setStatus(s){$("status").textContent=s}
+function metric(label,value){return `<div class="metric"><small>${label}</small><strong>${value}</strong></div>`}
+async function fetchJson(url, options={}){
+  const r=await fetch(url,{...options,headers:{"Accept":"application/json",...(options.headers||{})}});
+  if(!r.ok) throw new Error(`Request failed (${r.status}) from ${new URL(url).host}`);
+  return await r.json();
+}
+async function scan(){
+ const mint=$("mint").value.trim();
+ $("results").hidden=true;
+ if(!mint){setStatus("Paste a token mint address first.");$("mint").focus();return}
+ if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)){setStatus("That does not look like a Solana address. Check that you copied the token mint, not a website URL.");return}
+ const btn=$("scan");btn.disabled=true;btn.textContent="Scanning…";setStatus("Step 1 of 3: retrieving market pairs…");
+ try{
+  const [pairsResult,acctResult,supplyResult,largestResult]=await Promise.allSettled([
+   fetchJson(`https://api.dexscreener.com/token-pairs/v1/solana/${encodeURIComponent(mint)}`),
+   fetchJson("https://api.mainnet-beta.solana.com",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getAccountInfo",params:[mint,{encoding:"jsonParsed"}]})}),
+   fetchJson("https://api.mainnet-beta.solana.com",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:2,method:"getTokenSupply",params:[mint]})}),
+   fetchJson("https://api.mainnet-beta.solana.com",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:3,method:"getTokenLargestAccounts",params:[mint]})})
+  ]);
+  setStatus("Step 2 of 3: preparing results…");
+  const pairs=pairsResult.status==="fulfilled"?(Array.isArray(pairsResult.value)?pairsResult.value:[]):[];
+  const pair=pairs.slice().sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0))[0];
+  const metrics=$("metrics");
+  if(pair){
+   const tx=pair.txns?.h24||{};
+   metrics.innerHTML=[
+    metric("Price",money(pair.priceUsd)),metric("Liquidity",money(pair.liquidity?.usd)),
+    metric("Market cap",money(pair.marketCap)),metric("FDV",money(pair.fdv)),
+    metric("24h volume",money(pair.volume?.h24)),metric("24h buys / sells",`${fmt(tx.buys,0)} / ${fmt(tx.sells,0)}`),
+    metric("24h price change",pair.priceChange?.h24==null?"—":fmt(pair.priceChange.h24)+"%"),
+    metric("DEX / pair",`${pair.dexId||"—"} / ${short(pair.pairAddress)}`)
+   ].join("");
+  }else{
+   metrics.innerHTML=metric("Market data","No indexed pair found yet.")+metric("Provider",pairsResult.status==="rejected"?pairsResult.reason.message:"DexScreener returned no pairs.");
+  }
+  const account=acctResult.status==="fulfilled"?acctResult.value?.result?.value:null;
+  const parsed=account?.data?.parsed?.info;
+  $("authority").innerHTML=[
+   ["Mint authority",parsed?.mintAuthority||"None / unavailable"],
+   ["Freeze authority",parsed?.freezeAuthority||"None / unavailable"],
+   ["Decimals",parsed?.decimals??"—"],
+   ["Supply",supplyResult.status==="fulfilled"?fmt(Number(supplyResult.value?.result?.value?.uiAmountString),4):"Unavailable"]
+  ].map(([k,v])=>`<div class="row"><span>${k}</span><b>${v==="None / unavailable"?"None / not returned":v}</b></div>`).join("");
+  const holders=largestResult.status==="fulfilled"?(largestResult.value?.result?.value||[]):[];
+  $("holders").innerHTML=holders.length?holders.map((h,i)=>`<div class="row"><span>#${i+1} · ${short(h.address)}</span><b>${fmt(h.uiAmount,4)} (${fmt(h.amount && supplyResult.status==="fulfilled" ? Number(h.amount)/Math.max(1,Number(supplyResult.value?.result?.value?.amount))*100 : NaN,2)}%)</b></div>`).join(""):"Largest accounts unavailable. "+(largestResult.status==="rejected"?largestResult.reason.message:"No accounts returned.");
+  $("links").innerHTML=[
+   ["DexScreener",`https://dexscreener.com/solana/${mint}`],
+   ["Solscan",`https://solscan.io/token/${mint}`],
+   ["RugCheck",`https://rugcheck.xyz/tokens/${mint}`],
+   ["Bubblemaps",`https://app.bubblemaps.io/sol/token/${mint}`],
+   ["Solana Explorer",`https://explorer.solana.com/address/${mint}`]
+  ].map(([n,u])=>`<div class="row"><span>${n}</span><a href="${u}" target="_blank" rel="noopener">Open ↗</a></div>`).join("");
+  $("results").hidden=false;
+  const failed=[pairsResult,acctResult,supplyResult,largestResult].filter(x=>x.status==="rejected").length;
+  setStatus(`Scan finished. ${pairs.length} market pair(s) found. ${failed?failed+" data request(s) failed; see unavailable fields below.":"All data requests returned."}`);
+ }catch(e){setStatus("Scan failed: "+(e?.message||String(e))+". Check your connection and try again. If this repeats, the public data provider may be limiting requests.")}
+ finally{btn.disabled=false;btn.textContent="Scan token"}
+}
+$("scan").addEventListener("click",scan);
+$("mint").addEventListener("keydown",e=>{if(e.key==="Enter")scan()});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script>
+</body></html>
